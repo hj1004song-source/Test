@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>금형 제작 수량 계산기</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="금형 계산기">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 헤더 -->
+        <header class="header">
+            <h1 id="page-title">금형 제작 수량 계산기</h1>
+        </header>
+
+        <!-- 메인 화면 -->
+        <main id="main-screen" class="screen active">
+            <!-- 입력 필드 영역 -->
+            <div class="input-section">
+                <h2 class="section-title">📋 기본 정보 입력</h2>
+                
+                <div class="input-group">
+                    <label for="operating-time">가동시간 (초)</label>
+                    <input type="number" id="operating-time" placeholder="예: 28800" step="any">
+                    <span class="default-badge" id="operating-time-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="cycle-time">Cycle Time (초)</label>
+                    <input type="number" id="cycle-time" placeholder="예: 30" step="any">
+                    <span class="default-badge" id="cycle-time-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="yield">수율 (%)</label>
+                    <input type="number" id="yield" placeholder="예: 95" step="any" min="0" max="100">
+                    <span class="default-badge" id="yield-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="operation-rate">가동률 (%)</label>
+                    <input type="number" id="operation-rate" placeholder="예: 85" step="any" min="0" max="100">
+                    <span class="default-badge" id="operation-rate-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="cavity">Cavity (개수)</label>
+                    <input type="number" id="cavity" placeholder="예: 4" step="any" min="1">
+                    <span class="default-badge" id="cavity-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="work-days">근무일수 (일)</label>
+                    <input type="number" id="work-days" placeholder="예: 5" step="any" min="1">
+                    <span class="default-badge" id="work-days-badge"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="expected-quantity">예상 물량 (개)</label>
+                    <input type="number" id="expected-quantity" placeholder="예: 100000" step="any">
+                </div>
+            </div>
+
+            <!-- 계산 결과 영역 -->
+            <div class="result-section">
+                <h2 class="section-title">📊 계산 결과</h2>
+                
+                <div class="result-cards">
+                    <div class="result-card">
+                        <span class="result-label">Capa (일)</span>
+                        <span class="result-value" id="capa-day">0</span>
+                        <span class="result-unit">개/일</span>
+                    </div>
+
+                    <div class="result-card">
+                        <span class="result-label">Capa (주)</span>
+                        <span class="result-value" id="capa-week">0</span>
+                        <span class="result-unit">개/주</span>
+                    </div>
+
+                    <div class="result-card highlight">
+                        <span class="result-label">Capa (월)</span>
+                        <span class="result-value" id="capa-month">0</span>
+                        <span class="result-unit">개/월</span>
+                    </div>
+
+                    <div class="result-card primary">
+                        <span class="result-label">제작 수량</span>
+                        <span class="result-value" id="production-quantity">0</span>
+                        <span class="result-unit" id="production-unit">주</span>
+                    </div>
+                </div>
+
+                <!-- 계산식 안내 -->
+                <div class="formula-info">
+                    <details>
+                        <summary>📐 계산식 보기</summary>
+                        <div class="formula-content">
+                            <p><strong>Capa(일)</strong> = 가동시간 ÷ Cycle Time × 수율 × 가동률 × Cavity</p>
+                            <p><strong>Capa(주)</strong> = Capa(일) × 근무일수</p>
+                            <p><strong>Capa(월)</strong> = Capa(주) × 4</p>
+                            <p><strong>제작 수량</strong> = 예상 물량 ÷ Capa(주 or 월)</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- 버튼 영역 -->
+            <div class="button-section">
+                <button class="btn btn-primary" id="calculate-btn">계산하기</button>
+                <button class="btn btn-secondary" id="reset-btn">초기화</button>
+            </div>
+        </main>
+
+        <!-- 설정 화면 -->
+        <section id="settings-screen" class="screen">
+            <div class="settings-section">
+                <h2 class="section-title">⚙️ 기본값 설정</h2>
+                <p class="settings-desc">설정한 값은 자동으로 저장되며, 메인 화면에서 기본값으로 사용됩니다.</p>
+
+                <div class="input-group">
+                    <label for="default-operating-time">기본 가동시간 (초)</label>
+                    <input type="number" id="default-operating-time" placeholder="예: 28800 (8시간)" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label for="default-cycle-time">기본 Cycle Time (초)</label>
+                    <input type="number" id="default-cycle-time" placeholder="예: 30" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label for="default-yield">기본 수율 (%)</label>
+                    <input type="number" id="default-yield" placeholder="예: 95" step="any" min="0" max="100">
+                </div>
+
+                <div class="input-group">
+                    <label for="default-operation-rate">기본 가동률 (%)</label>
+                    <input type="number" id="default-operation-rate" placeholder="예: 85" step="any" min="0" max="100">
+                </div>
+
+                <div class="input-group">
+                    <label for="default-cavity">기본 Cavity (개수)</label>
+                    <input type="number" id="default-cavity" placeholder="예: 4" step="any" min="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="default-work-days">기본 근무일수 (일)</label>
+                    <input type="number" id="default-work-days" placeholder="예: 5" step="any" min="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="calc-unit">Capa 계산 단위</label>
+                    <select id="calc-unit">
+                        <option value="week">주 (Week)</option>
+                        <option value="month">월 (Month)</option>
+                    </select>
+                </div>
+
+                <div class="button-section">
+                    <button class="btn btn-primary" id="save-settings-btn">설정 저장</button>
+                    <button class="btn btn-secondary" id="clear-settings-btn">설정 초기화</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 하단 네비게이션 -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-screen="main">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">메인</span>
+            </button>
+            <button class="nav-btn" data-screen="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">설정</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Service Worker 등록
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
